@@ -53,7 +53,7 @@ export default function RequireAdmin({ children }: { children: ReactNode }) {
         <Button
           variant="outline"
           data-testid="admin-guard-logout-button"
-          onClick={() => endSession("/admin/login")}
+          onClick={() => endSession()}
           className="font-mono text-xs uppercase tracking-wider"
         >
           Logout

@@ -15,7 +15,7 @@ import {
   Scale,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import FadeIn from "@/components/FadeIn";
 
@@ -295,9 +295,12 @@ function ProductActions({ product }: { product: RecommendationProduct }) {
         Keranjang
       </Button>
 
-      <Button variant="outline" asChild>
-        <Link to={`/produk/${product.id}`}>Detail</Link>
-      </Button>
+      <Link
+        to={`/produk/${product.id}`}
+        className={buttonVariants({ variant: "outline" })}
+      >
+        Detail
+      </Link>
     </div>
   );
 }
