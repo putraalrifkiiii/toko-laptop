@@ -1,3 +1,4 @@
+
 """Endpoint autentikasi admin: login, logout, me. Tidak ada registrasi publik."""
 
 import re
@@ -37,47 +38,84 @@ def _as_utc(value: datetime | None) -> datetime | None:
 @router.post("/login", response_model=LoginResponse)
 async def login(body: LoginRequest, request: Request, response: Response):
     email = body.email.strip().lower()
+
     if not EMAIL_RE.match(email):
-        raise HTTPException(status_code=422, detail="Format email tidak valid.")
+        raise HTTPException(
+            status_code=422,
+            detail="Format email tidak valid.",
+        )
 
     user = await db.users.find_one({"email": email})
     now = datetime.now(timezone.utc)
 
     locked_until = _as_utc(user.get("locked_until")) if user else None
+
     if locked_until and locked_until > now:
-        minutes = max(1, int((locked_until - now).total_seconds() // 60) + 1)
+        minutes = max(
+            1,
+            int((locked_until - now).total_seconds() // 60) + 1,
+        )
         raise HTTPException(
             status_code=429,
             detail=f"Terlalu banyak percobaan login gagal. Coba lagi dalam {minutes} menit.",
         )
 
-    password_ok = verify_password(body.password, user.get("password_hash") if user else None)
+    password_ok = verify_password(
+        body.password,
+        user.get("password_hash") if user else None,
+    )
+
     if not user or not password_ok or not user.get("is_active", True):
         if user:
             failed = int(user.get("failed_attempts", 0)) + 1
             update: dict = {"failed_attempts": failed}
+
             if failed >= MAX_FAILED_ATTEMPTS:
-                update = {"failed_attempts": 0, "locked_until": now + timedelta(minutes=LOCKOUT_MINUTES)}
-            await db.users.update_one({"id": user["id"]}, {"$set": update})
-        raise HTTPException(status_code=401, detail=INVALID_LOGIN)
+                update = {
+                    "failed_attempts": 0,
+                    "locked_until": now + timedelta(minutes=LOCKOUT_MINUTES),
+                }
+
+            await db.users.update_one(
+                {"id": user["id"]},
+                {"$set": update},
+            )
+
+        raise HTTPException(
+            status_code=401,
+            detail=INVALID_LOGIN,
+        )
 
     await db.users.update_one(
         {"id": user["id"]},
-        {"$set": {"failed_attempts": 0, "locked_until": None, "last_login_at": now}},
+        {
+            "$set": {
+                "failed_attempts": 0,
+                "locked_until": None,
+                "last_login_at": now,
+            }
+        },
     )
+
     token = create_access_token(user["id"])
     ttl_seconds = token_ttl_minutes() * 60
+
     response.set_cookie(
         key=COOKIE_NAME,
         value=token,
         max_age=ttl_seconds,
         httponly=True,
-        secure=_is_https(request),
-        samesite="strict",
+        secure=True,
+        samesite="none",
         path="/api",
     )
+
     return LoginResponse(
-        user=UserOut(id=user["id"], email=user["email"], role=user["role"]),
+        user=UserOut(
+            id=user["id"],
+            email=user["email"],
+            role=user["role"],
+        ),
         access_token=token,
         expires_in=ttl_seconds,
     )
@@ -86,11 +124,20 @@ async def login(body: LoginRequest, request: Request, response: Response):
 @router.post("/logout")
 async def logout(request: Request, response: Response):
     response.delete_cookie(
-        key=COOKIE_NAME, path="/api", httponly=True, secure=_is_https(request), samesite="strict"
+        key=COOKIE_NAME,
+        path="/api",
+        httponly=True,
+        secure=True,
+        samesite="none",
     )
+
     return {"ok": True}
 
 
 @router.get("/me", response_model=UserOut)
 async def me(user: dict = Depends(get_current_user)):
-    return UserOut(id=user["id"], email=user["email"], role=user["role"])
+    return UserOut(
+        id=user["id"],
+        email=user["email"],
+        role=user["role"],
+    )
