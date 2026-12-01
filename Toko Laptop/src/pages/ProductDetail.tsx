@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ChevronRight,
@@ -13,6 +13,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { SiWhatsapp } from "@icons-pack/react-simple-icons";
+
 import { buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -23,19 +24,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+
 import StarRating from "@/components/StarRating";
 import ProductCard from "@/components/ProductCard";
 import FadeIn from "@/components/FadeIn";
+
 import { useCart } from "@/context/CartContext";
 import { useSpk } from "@/context/SpkContext";
 import { toast } from "sonner";
-import {
-  CATEGORY_LABEL,
-  getProduct,
-  PRODUCTS,
-  STOCK_LABEL,
-  type Product,
-} from "@/data/products";
+
+import type { Product, Category } from "@/data/products";
+import { apiGet } from "@/lib/api";
 import { discountPercent, formatRupiah, waLink } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
@@ -53,24 +52,123 @@ const STOCK_STYLE: Record<Product["stock"], string> = {
   out: "text-zinc-500",
 };
 
+const STOCK_LABEL: Record<Product["stock"], string> = {
+  in: "Tersedia",
+  low: "Stok Menipis",
+  out: "Stok Habis",
+};
+
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>();
-  const product = id ? getProduct(id) : undefined;
   const navigate = useNavigate();
+
   const { add } = useCart();
   const { pickOf, need } = useSpk();
+
+  const [product, setProduct] = useState<Product | null>(null);
+  const [related, setRelated] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const [activeImage, setActiveImage] = useState(0);
   const [qty, setQty] = useState(1);
 
-  if (!product) {
+  // Mengambil data produk dan produk terkait dari API
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadProduct() {
+      if (!id) {
+        setError("ID produk tidak ditemukan.");
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setError("");
+        setProduct(null);
+        setRelated([]);
+        setActiveImage(0);
+        setQty(1);
+
+        // Ambil detail produk dari MongoDB
+        const productData = await apiGet<Product>(
+          `/products/${encodeURIComponent(id)}`,
+        );
+
+        if (cancelled) return;
+
+        setProduct(productData);
+
+        // Ambil kategori dan produk serupa
+        const [categoryResult, relatedResult] = await Promise.allSettled([
+          apiGet<Category[]>("/categories"),
+          apiGet<Product[]>(
+            `/products?category=${encodeURIComponent(productData.category)}`,
+          ),
+        ]);
+
+        if (cancelled) return;
+
+        if (categoryResult.status === "fulfilled") {
+          setCategories(categoryResult.value);
+        }
+
+        if (relatedResult.status === "fulfilled") {
+          setRelated(
+            relatedResult.value
+              .filter((item) => item.id !== productData.id)
+              .slice(0, 4),
+          );
+        }
+      } catch (err) {
+        if (!cancelled) {
+          console.error("Gagal mengambil detail produk:", err);
+          setError("Produk tidak ditemukan atau gagal dimuat.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadProduct();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  // Tampilan loading
+  if (loading) {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-7xl items-center justify-center px-4">
+        <div className="text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+          <p className="mt-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+            Memuat detail produk...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Tampilan error atau produk tidak ditemukan
+  if (error || !product) {
     return (
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-32 text-center">
         <p className="font-heading text-2xl font-bold uppercase">
           Produk tidak ditemukan
         </p>
+
         <p className="text-sm text-muted-foreground">
-          Produk yang kamu cari tidak tersedia di katalog.
+          {error || "Produk yang kamu cari tidak tersedia di katalog."}
         </p>
+
         <Link
           to="/produk"
           data-testid="detail-notfound-back"
@@ -87,13 +185,26 @@ export default function ProductDetail() {
 
   const pick = pickOf(product.id);
   const discount = discountPercent(product.price, product.oldPrice);
-  const related = PRODUCTS.filter(
-    (p) => p.category === product.category && p.id !== product.id,
-  ).slice(0, 4);
+
   const soldOut = product.stock === "out";
+
+  const gallery =
+    product.gallery?.length > 0
+      ? product.gallery
+      : product.image
+        ? [product.image]
+        : [];
+
+  const categoryLabel =
+    categories.find((category) => category.slug === product.category)?.label ??
+    product.category;
+
+  const specs = product.specs ?? [];
+  const tags = product.tags ?? [];
 
   const addToCart = () => {
     add(product.id, qty);
+
     toast.success(`${product.name} ditambahkan ke keranjang`, {
       description: `${qty} x ${formatRupiah(product.price)}`,
       action: {
@@ -120,11 +231,15 @@ export default function ProductDetail() {
         <Link to="/" className="hover:text-brand">
           Beranda
         </Link>
+
         <ChevronRight className="h-3 w-3" />
+
         <Link to={`/kategori/${product.category}`} className="hover:text-brand">
-          {CATEGORY_LABEL[product.category]}
+          {categoryLabel}
         </Link>
+
         <ChevronRight className="h-3 w-3" />
+
         <span className="truncate text-zinc-300">{product.name}</span>
       </nav>
 
@@ -136,11 +251,18 @@ export default function ProductDetail() {
               className="relative overflow-hidden rounded-xl border border-border bg-[#0a0a0d]"
               data-testid="detail-gallery-main"
             >
-              <img
-                src={product.gallery[activeImage] ?? product.image}
-                alt={product.name}
-                className="aspect-[4/3] w-full object-cover"
-              />
+              {gallery.length > 0 ? (
+                <img
+                  src={gallery[activeImage] ?? product.image}
+                  alt={product.name}
+                  className="aspect-[4/3] w-full object-cover"
+                />
+              ) : (
+                <div className="flex aspect-[4/3] items-center justify-center text-sm text-muted-foreground">
+                  Gambar tidak tersedia
+                </div>
+              )}
+
               {discount > 0 && (
                 <span
                   className="absolute top-4 left-4 rounded-sm bg-brand px-2 py-1 font-mono text-xs font-bold text-white shadow-glow-red"
@@ -150,27 +272,30 @@ export default function ProductDetail() {
                 </span>
               )}
             </div>
-            <div
-              className="mt-3 flex gap-3"
-              data-testid="detail-gallery-thumbs"
-            >
-              {product.gallery.map((src, i) => (
-                <button
-                  key={src + i}
-                  data-testid={`detail-thumb-${i}`}
-                  onClick={() => setActiveImage(i)}
-                  aria-label={`Lihat foto ${i + 1}`}
-                  className={cn(
-                    "overflow-hidden rounded-md border transition-all",
-                    i === activeImage
-                      ? "border-brand shadow-glow-red"
-                      : "border-border opacity-60 hover:opacity-100",
-                  )}
-                >
-                  <img src={src} alt="" className="h-16 w-20 object-cover" />
-                </button>
-              ))}
-            </div>
+
+            {gallery.length > 1 && (
+              <div
+                className="mt-3 flex gap-3"
+                data-testid="detail-gallery-thumbs"
+              >
+                {gallery.map((src, i) => (
+                  <button
+                    key={src + i}
+                    data-testid={`detail-thumb-${i}`}
+                    onClick={() => setActiveImage(i)}
+                    aria-label={`Lihat foto ${i + 1}`}
+                    className={cn(
+                      "overflow-hidden rounded-md border transition-all",
+                      i === activeImage
+                        ? "border-brand shadow-glow-red"
+                        : "border-border opacity-60 hover:opacity-100",
+                    )}
+                  >
+                    <img src={src} alt="" className="h-16 w-20 object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </FadeIn>
 
@@ -181,6 +306,7 @@ export default function ProductDetail() {
               <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-brand">
                 {product.brand}
               </span>
+
               {pick && (
                 <span
                   data-testid="detail-spk-badge"
@@ -201,12 +327,14 @@ export default function ProductDetail() {
 
             <div className="mt-3 flex flex-wrap items-center gap-4">
               <StarRating value={product.rating} />
+
               <span
                 className="text-xs text-muted-foreground"
                 data-testid="detail-reviews"
               >
                 {product.reviews} ulasan
               </span>
+
               <span
                 className={cn(
                   "flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider",
@@ -226,11 +354,13 @@ export default function ProductDetail() {
               >
                 {formatRupiah(product.price)}
               </span>
+
               {product.oldPrice && (
                 <span className="font-mono text-sm text-zinc-500 line-through">
                   {formatRupiah(product.oldPrice)}
                 </span>
               )}
+
               {discount > 0 && (
                 <span className="font-mono text-xs font-bold text-brand">
                   Hemat {formatRupiah(product.oldPrice! - product.price)}
@@ -264,10 +394,10 @@ export default function ProductDetail() {
               data-testid="detail-quick-specs"
             >
               {SPEC_ICONS.map(({ label, Icon }) => {
-                const value = product.specs.find(
-                  (s) => s.label === label,
-                )?.value;
+                const value = specs.find((s) => s.label === label)?.value;
+
                 if (!value) return null;
+
                 return (
                   <div
                     key={label}
@@ -277,6 +407,7 @@ export default function ProductDetail() {
                       <Icon className="h-3 w-3 text-brand" />
                       {label}
                     </p>
+
                     <p className="mt-1.5 line-clamp-2 text-xs leading-snug text-zinc-200">
                       {value}
                     </p>
@@ -302,12 +433,14 @@ export default function ProductDetail() {
                 >
                   <Minus className="h-4 w-4" />
                 </button>
+
                 <span
                   className="w-10 text-center font-mono text-sm font-bold"
                   data-testid="detail-qty-value"
                 >
                   {qty}
                 </span>
+
                 <button
                   onClick={() => setQty((n) => Math.min(99, n + 1))}
                   data-testid="detail-qty-plus"
@@ -317,6 +450,7 @@ export default function ProductDetail() {
                   <Plus className="h-4 w-4" />
                 </button>
               </div>
+
               <button
                 onClick={addToCart}
                 disabled={soldOut}
@@ -330,6 +464,7 @@ export default function ProductDetail() {
                 <ShoppingCart className="h-4 w-4" />
                 {soldOut ? "Stok Habis" : "Tambah ke Keranjang"}
               </button>
+
               <a
                 href={detailWa}
                 target="_blank"
@@ -358,6 +493,7 @@ export default function ProductDetail() {
               <TabsTrigger value="deskripsi">Deskripsi</TabsTrigger>
               <TabsTrigger value="spesifikasi">Spesifikasi Lengkap</TabsTrigger>
             </TabsList>
+
             <TabsContent
               value="deskripsi"
               className="mt-6 max-w-3xl"
@@ -366,17 +502,19 @@ export default function ProductDetail() {
               <p className="text-sm leading-relaxed text-zinc-300 sm:text-base">
                 {product.description}
               </p>
+
               <div className="mt-6 flex flex-wrap gap-2">
-                {product.tags.map((t) => (
+                {tags.map((tag) => (
                   <span
-                    key={t}
+                    key={tag}
                     className="rounded-sm border border-border bg-secondary px-2.5 py-1 font-mono text-[11px] tracking-wide text-zinc-300"
                   >
-                    {t}
+                    {tag}
                   </span>
                 ))}
               </div>
             </TabsContent>
+
             <TabsContent
               value="spesifikasi"
               className="mt-6"
@@ -390,14 +528,16 @@ export default function ProductDetail() {
                       <TableHead>Detail</TableHead>
                     </TableRow>
                   </TableHeader>
+
                   <TableBody>
-                    {product.specs.map((s) => (
-                      <TableRow key={s.label}>
+                    {specs.map((spec) => (
+                      <TableRow key={spec.label}>
                         <TableCell className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
-                          {s.label}
+                          {spec.label}
                         </TableCell>
+
                         <TableCell className="text-xs text-zinc-200 sm:text-sm">
-                          {s.value}
+                          {spec.value}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -415,9 +555,10 @@ export default function ProductDetail() {
           <h2 className="font-heading text-xl font-bold uppercase tracking-tight">
             Produk Serupa
           </h2>
+
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {related.map((p) => (
-              <ProductCard key={p.id} product={p} />
+            {related.map((item) => (
+              <ProductCard key={item.id} product={item} />
             ))}
           </div>
         </div>

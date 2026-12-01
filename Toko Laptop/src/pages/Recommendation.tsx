@@ -1,802 +1,732 @@
-import { useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
-  AlertTriangle,
-  Briefcase,
+  BriefcaseBusiness,
   Check,
   Code,
   Gamepad2,
+  Laptop,
+  Loader2,
   Palette,
-  RotateCcw,
-  Scale,
+  RefreshCw,
   ShoppingCart,
   Trophy,
+  AlertTriangle,
+  Scale,
 } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import FadeIn from "@/components/FadeIn";
+
 import { useCart } from "@/context/CartContext";
 import { useSpk, type SpkPick } from "@/context/SpkContext";
-import { toast } from "sonner";
-import { LAPTOPS, type Product } from "@/data/products";
-import {
-  applySaatyPair,
-  computeAhpRecommendations,
-  CRITERIA_ORDER,
-  matrixFromSaatyGrid,
-  NEEDS,
-  saatyGridFromWeights,
-  WEIGHT_LABELS,
-  type AhpComputation,
-  type NeedKey,
-  type SpkResult,
-} from "@/lib/spk";
-import { SAATY_SCALE } from "@/lib/ahp";
+
+import { apiGet, ApiError } from "@/lib/api";
 import { formatRupiah } from "@/lib/config";
 import { cn } from "@/lib/utils";
+import { LAPTOPS, type Product, type SpkSpec } from "@/data/products";
+import type { NeedKey } from "@/lib/spk";
+import { toast } from "sonner";
 
-const NEED_ICONS: Record<NeedKey, typeof Gamepad2> = {
-  gaming: Gamepad2,
-  desain: Palette,
-  programming: Code,
-  produktivitas: Briefcase,
-};
+// =====================================================
+// TYPES
+// =====================================================
 
-/** Seluruh pasangan sel satu-per-satu di atas diagonal matriks 5x5 (10 perbandingan) */
-const PAIR_INDICES: [number, number][] = [];
-CRITERIA_ORDER.forEach((_ci, i) =>
-  CRITERIA_ORDER.forEach((_cj, j) => {
-    if (i < j) PAIR_INDICES.push([i, j]);
-  }),
-);
+interface ApiWeight {
+  key: string;
+  label: string;
+  weight: number;
+}
 
-const fmtNum = (v: number, d = 3) => v.toFixed(d).replace(".", ",");
+interface ApiConsistency {
+  n: number;
+  lambda_max: number;
+  ci: number;
+  ri: number;
+  cr: number;
+  consistent: boolean;
+  ri_unavailable?: boolean;
+}
 
-function ScoreRing({ score, size = 104 }: { score: number; size?: number }) {
+interface ApiRankedLaptop {
+  rank: number;
+  id: string;
+  name: string;
+  brand: string;
+  price: number;
+  score: number;
+  spk: SpkSpec;
+}
+
+interface RankingResponse {
+  profile: string;
+  label: string;
+  weights: ApiWeight[];
+  consistency: ApiConsistency;
+  results: ApiRankedLaptop[];
+}
+
+interface RecommendationProduct {
+  id: string;
+  name: string;
+  brand: string;
+  price: number;
+  image: string;
+  tags: string[];
+  staticProduct?: Product;
+}
+
+interface RecommendationItem {
+  product: RecommendationProduct;
+  rank: number;
+  score: number;
+}
+
+// =====================================================
+// PROFILE OPTIONS
+// =====================================================
+
+const NEED_OPTIONS: {
+  key: NeedKey;
+  label: string;
+  description: string;
+  icon: typeof Gamepad2;
+}[] = [
+  {
+    key: "gaming",
+    label: "Gaming",
+    description: "Laptop untuk bermain game dan kebutuhan performa tinggi.",
+    icon: Gamepad2,
+  },
+  {
+    key: "desain",
+    label: "Desain",
+    description: "Laptop untuk desain grafis, editing, dan pekerjaan kreatif.",
+    icon: Palette,
+  },
+  {
+    key: "programming",
+    label: "Programming",
+    description:
+      "Laptop untuk coding, pengembangan aplikasi, dan multitasking.",
+    icon: Code,
+  },
+  {
+    key: "produktivitas",
+    label: "Produktivitas",
+    description: "Laptop untuk kuliah, pekerjaan kantor, dan aktivitas harian.",
+    icon: BriefcaseBusiness,
+  },
+];
+
+// =====================================================
+// HELPERS
+// =====================================================
+
+function getErrorMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (
+      typeof error.body === "object" &&
+      error.body !== null &&
+      "detail" in error.body
+    ) {
+      const detail = (error.body as { detail?: unknown }).detail;
+
+      if (typeof detail === "string") {
+        return detail;
+      }
+    }
+
+    return `Terjadi kesalahan pada server (${error.status}).`;
+  }
+
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return "Terjadi kesalahan. Silakan coba kembali.";
+}
+
+function mapRankingResults(results: ApiRankedLaptop[]): RecommendationItem[] {
+  const fallbackImage = LAPTOPS[0]?.image ?? "";
+
+  return results.map((item) => {
+    const existingProduct = LAPTOPS.find((product) => product.id === item.id);
+
+    const product: RecommendationProduct = existingProduct
+      ? {
+          id: existingProduct.id,
+          name: existingProduct.name,
+          brand: existingProduct.brand,
+          price: existingProduct.price,
+          image: existingProduct.image,
+          tags: existingProduct.tags.slice(0, 4),
+          staticProduct: existingProduct,
+        }
+      : {
+          id: item.id,
+          name: item.name,
+          brand: item.brand,
+          price: item.price,
+          image: fallbackImage,
+          tags: [
+            `${item.spk.cpu} CPU`,
+            `${item.spk.gpu} GPU`,
+            `RAM ${item.spk.ramGb}GB`,
+            `SSD ${item.spk.storageGb}GB`,
+          ],
+        };
+
+    return {
+      product,
+      rank: item.rank,
+      score: item.score,
+    };
+  });
+}
+
+// =====================================================
+// SUB COMPONENTS
+// =====================================================
+
+function ScoreRing({ score }: { score: number }) {
   return (
-    <div
-      data-testid="score-ring"
-      className="relative shrink-0 rounded-full"
-      style={{
-        width: size,
-        height: size,
-        background: `conic-gradient(#e8202f ${score}%, #232329 0)`,
-      }}
-    >
-      <div className="absolute inset-[7px] flex flex-col items-center justify-center rounded-full bg-card">
-        <span className="font-heading text-lg font-bold text-foreground">
-          {score}%
-        </span>
-        <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-zinc-500">
-          Skor
-        </span>
-      </div>
+    <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
+      <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90">
+        <circle
+          cx="32"
+          cy="32"
+          r="27"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="5"
+          className="text-muted"
+        />
+
+        <circle
+          cx="32"
+          cy="32"
+          r="27"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeDasharray={`${(Math.min(score, 100) / 100) * 169.65} 169.65`}
+          className="text-primary"
+        />
+      </svg>
+
+      <span className="absolute text-sm font-bold">{score.toFixed(0)}</span>
     </div>
   );
 }
 
-function SpecChips({ product }: { product: Product }) {
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {product.tags.slice(0, 4).map((t) => (
-        <span
-          key={t}
-          className="rounded-sm border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px] tracking-wide text-zinc-400"
-        >
-          {t}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function ChooseButton({
-  product,
-  className,
+function ProfileCard({
+  profile,
+  selected,
+  onClick,
 }: {
-  product: Product;
-  className?: string;
+  profile: (typeof NEED_OPTIONS)[number];
+  selected: boolean;
+  onClick: () => void;
 }) {
-  const { add } = useCart();
-  const navigate = useNavigate();
+  const Icon = profile.icon;
+
   return (
     <button
-      data-testid={`result-choose-${product.id}`}
-      onClick={() => {
-        add(product.id, 1);
-        toast.success(`${product.name} dipilih & masuk keranjang`, {
-          description: formatRupiah(product.price),
-          action: {
-            label: "Lihat Keranjang",
-            onClick: () => navigate("/keranjang"),
-          },
-        });
-      }}
-      className={buttonVariants({
-        size: "sm",
-        className: cn(
-          "font-mono text-[10px] font-bold uppercase tracking-wider",
-          className,
-        ),
-      })}
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "relative flex h-full flex-col rounded-xl border p-5 text-left transition-all",
+        "hover:border-primary hover:bg-primary/5",
+        selected
+          ? "border-primary bg-primary/5 ring-1 ring-primary"
+          : "border-border bg-card",
+      )}
     >
-      <ShoppingCart className="h-3.5 w-3.5" />
-      Pilih Laptop
+      {selected && (
+        <span className="absolute right-4 top-4 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <Check size={14} />
+        </span>
+      )}
+
+      <div
+        className={cn(
+          "mb-4 flex h-11 w-11 items-center justify-center rounded-lg",
+          selected
+            ? "bg-primary text-primary-foreground"
+            : "bg-muted text-muted-foreground",
+        )}
+      >
+        <Icon size={22} />
+      </div>
+
+      <h3 className="mb-2 font-semibold">{profile.label}</h3>
+
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        {profile.description}
+      </p>
     </button>
   );
 }
 
-function DetailButton({ product }: { product: Product }) {
+function ProductActions({ product }: { product: RecommendationProduct }) {
+  const { add } = useCart();
+
+  if (!product.staticProduct) {
+    return (
+      <div className="rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">
+        Produk belum tersedia di katalog keranjang.
+      </div>
+    );
+  }
+
   return (
-    <Link
-      to={`/produk/${product.id}`}
-      data-testid={`result-detail-${product.id}`}
-      className={buttonVariants({
-        variant: "outline",
-        size: "sm",
-        className: "font-mono text-[10px] font-bold uppercase tracking-wider",
-      })}
-    >
-      Lihat Detail
-    </Link>
+    <div className="flex flex-wrap gap-2">
+      <Button
+        className="flex-1"
+        onClick={() => {
+          add(product.id, 1);
+          toast.success("Laptop ditambahkan ke keranjang.");
+        }}
+      >
+        <ShoppingCart size={16} className="mr-2" />
+        Keranjang
+      </Button>
+
+      <Button variant="outline" asChild>
+        <Link to={`/produk/${product.id}`}>Detail</Link>
+      </Button>
+    </div>
   );
 }
 
-/** Dropdown satu perbandingan berpasangan (skala Saaty) */
-function PairSelect({
-  grid,
-  i,
-  j,
-  onChange,
-  mobile = false,
-}: {
-  grid: string[][];
-  i: number;
-  j: number;
-  onChange: (i: number, j: number, key: string) => void;
-  mobile?: boolean;
-}) {
+function RecommendationCard({ item }: { item: RecommendationItem }) {
+  const { product, rank, score } = item;
+
   return (
-    <Select
-      value={grid[i][j] ?? ""}
-      onValueChange={(v) => onChange(i, j, v ?? "")}
-    >
-      <SelectTrigger
-        size="sm"
-        data-testid={`ahp-pair-${CRITERIA_ORDER[i]}-${CRITERIA_ORDER[j]}`}
-        aria-label={`Perbandingan ${WEIGHT_LABELS[CRITERIA_ORDER[i]]} terhadap ${WEIGHT_LABELS[CRITERIA_ORDER[j]]}`}
-        className={cn(mobile ? "mt-3 w-full" : "w-[88px]")}
-      >
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {SAATY_SCALE.map((s) => (
-          <SelectItem key={s.key} value={s.key}>
-            {mobile ? s.label : s.key}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <Card className="overflow-hidden">
+      <CardContent className="p-4 sm:p-5">
+        <div className="flex flex-col gap-4 sm:flex-row">
+          <div className="flex items-start gap-3 sm:w-24 sm:flex-col">
+            <div
+              className={cn(
+                "flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-bold",
+                rank === 1
+                  ? "bg-yellow-500/15 text-yellow-600"
+                  : "bg-muted text-muted-foreground",
+              )}
+            >
+              {rank === 1 ? <Trophy size={18} /> : `#${rank}`}
+            </div>
+
+            <div className="hidden sm:block">
+              <ScoreRing score={score} />
+            </div>
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="flex h-28 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted sm:h-28 sm:w-36">
+                {product.image ? (
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    className="h-full w-full object-contain p-2"
+                  />
+                ) : (
+                  <Laptop size={40} className="text-muted-foreground" />
+                )}
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  {product.brand}
+                </p>
+
+                <h3 className="font-semibold leading-snug">{product.name}</h3>
+
+                <p className="mt-2 text-lg font-bold text-primary">
+                  {formatRupiah(product.price)}
+                </p>
+
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {product.tags.map((tag, index) => (
+                    <span
+                      key={`${tag}-${index}`}
+                      className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 sm:hidden">
+                <ScoreRing score={score} />
+                <div>
+                  <p className="text-xs text-muted-foreground">Skor AHP</p>
+                  <p className="font-semibold">{score.toFixed(2)}</p>
+                </div>
+              </div>
+            </div>
+
+            <ProductActions product={product} />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
+
+// =====================================================
+// MAIN PAGE
+// =====================================================
 
 export default function Recommendation() {
-  const {
-    picks: storedPicks,
-    need: storedNeed,
-    save,
-    clear: clearStored,
-  } = useSpk();
-  const [need, setNeed] = useState<NeedKey | null>(storedNeed);
-  const [grid, setGrid] = useState<string[][]>(() =>
-    saatyGridFromWeights(NEEDS[0].weights),
-  );
-  const [computation, setComputation] = useState<AhpComputation | null>(null);
-  const [showResults, setShowResults] = useState<boolean>(
-    () => storedPicks !== null,
-  );
-  const resultsRef = useRef<HTMLDivElement>(null);
+  const { need: storedNeed, save, clear: clearStored } = useSpk();
 
-  const results: SpkResult[] = useMemo(() => {
-    if (storedPicks && storedPicks.length > 0) {
-      const fromStorage = storedPicks
-        .map((pick: SpkPick) => {
-          const product = LAPTOPS.find((p) => p.id === pick.id);
-          return product
-            ? { product, score: pick.score, rank: pick.rank }
-            : null;
-        })
-        .filter((r): r is SpkResult => Boolean(r));
-      if (fromStorage.length > 0) return fromStorage;
+  const [selectedNeed, setSelectedNeed] = useState<NeedKey | null>(storedNeed);
+
+  const [ranking, setRanking] = useState<RankingResponse | null>(null);
+  const [results, setResults] = useState<RecommendationItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const selectProfile = (key: NeedKey) => {
+    setSelectedNeed(key);
+    setRanking(null);
+    setResults([]);
+    setError(null);
+    clearStored();
+  };
+
+  const getRecommendations = async () => {
+    if (!selectedNeed || loading) return;
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response = await apiGet<RankingResponse>(
+        `/spk/profiles/${selectedNeed}/ranking`,
+      );
+
+      const mappedResults = mapRankingResults(response.results);
+
+      setRanking(response);
+      setResults(mappedResults);
+
+      const picks: SpkPick[] = mappedResults.slice(0, 5).map((item) => ({
+        id: item.product.id,
+        rank: item.rank,
+        score: item.score,
+      }));
+
+      save(selectedNeed, picks);
+
+      toast.success("Rekomendasi laptop berhasil dihitung.");
+    } catch (err) {
+      const message = getErrorMessage(err);
+
+      setError(message);
+      toast.error("Gagal mendapatkan rekomendasi", {
+        description: message,
+      });
+    } finally {
+      setLoading(false);
     }
-    return computation?.results ?? [];
-  }, [storedPicks, computation]);
-
-  const currentStep = !need ? 1 : !showResults ? 2 : 3;
-  const top = results[0];
-  const runnersUp = results.slice(1, 3);
-  const rest = results.slice(3);
-
-  const chooseNeed = (key: NeedKey) => {
-    setNeed(key);
-    const preset = NEEDS.find((n) => n.key === key);
-    if (preset) setGrid(saatyGridFromWeights(preset.weights));
-  };
-
-  const viewResults = () => {
-    if (!need) return;
-    const comp = computeAhpRecommendations(LAPTOPS, matrixFromSaatyGrid(grid));
-    setComputation(comp);
-    save(
-      need,
-      comp.results
-        .slice(0, 5)
-        .map((r) => ({ id: r.product.id, rank: r.rank, score: r.score })),
-    );
-    setShowResults(true);
-    requestAnimationFrame(() =>
-      resultsRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      }),
-    );
-  };
-
-  const handlePairChange = (i: number, j: number, key: string) => {
-    setGrid((g) => applySaatyPair(g, i, j, key));
   };
 
   const reset = () => {
+    setSelectedNeed(null);
+    setRanking(null);
+    setResults([]);
+    setError(null);
     clearStored();
-    setNeed(null);
-    setComputation(null);
-    setShowResults(false);
-    setGrid(saatyGridFromWeights(NEEDS[0].weights));
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const selectedProfile = NEED_OPTIONS.find(
+    (item) => item.key === selectedNeed,
+  );
+
   return (
-    <div
-      className="mx-auto max-w-7xl px-4 pt-24 pb-20 sm:px-6 lg:px-8"
-      data-testid="recommendation-page"
-    >
-      <FadeIn>
-        <div className="max-w-3xl">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.3em] text-brand">
-            {"// "}Rekomendasi SPK — Sistem Pendukung Keputusan
-          </p>
-          <h1 className="mt-3 font-heading text-3xl font-bold uppercase leading-[1.05] tracking-tight sm:text-4xl lg:text-5xl">
-            Temukan Laptop yang Paling{" "}
-            <span className="text-brand">Cocok Untukmu</span>
-          </h1>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Gunakan rekomendasi berdasarkan kebutuhan dan prioritasmu. Tiga
-            langkah singkat, hasil terhitung dengan metode{" "}
-            <span className="font-mono text-zinc-300">
-              Analytical Hierarchy Process (AHP)
-            </span>
-            .
-          </p>
-        </div>
-      </FadeIn>
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto max-w-6xl px-4 py-8 sm:py-32">
+        <FadeIn>
+          <div className="mb-8 text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <Laptop size={28} />
+            </div>
 
-      {/* step indicator */}
-      <FadeIn delay={0.05}>
-        <ol
-          className="mt-10 flex items-center gap-0"
-          data-testid="spk-step-indicator"
-        >
-          {["Kebutuhan", "Prioritas", "Hasil"].map((label, i) => {
-            const stepNum = i + 1;
-            const done = stepNum < currentStep;
-            const active = stepNum === currentStep;
-            return (
-              <li
-                key={label}
-                className={cn("flex items-center", i < 2 && "flex-1")}
-              >
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className={cn(
-                      "flex h-8 w-8 items-center justify-center rounded-full border font-mono text-xs font-bold transition-colors",
-                      done && "border-brand bg-brand text-white",
-                      active && "border-brand bg-brand/10 text-brand",
-                      !done && !active && "border-border text-zinc-500",
-                    )}
-                  >
-                    {done ? <Check className="h-3.5 w-3.5" /> : stepNum}
-                  </span>
-                  <span
-                    className={cn(
-                      "hidden font-mono text-[10px] font-semibold uppercase tracking-[0.2em] sm:block",
-                      active ? "text-foreground" : "text-zinc-500",
-                    )}
-                  >
-                    {label}
-                  </span>
-                </div>
-                {i < 2 && (
-                  <span
-                    className={cn(
-                      "mx-3 h-px flex-1",
-                      done ? "bg-brand" : "bg-border",
-                    )}
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </FadeIn>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Rekomendasi Laptop
+            </h1>
 
-      {/* langkah 1 — kebutuhan */}
-      <FadeIn delay={0.08}>
-        <section className="mt-12" data-testid="spk-step-needs">
-          <h2 className="font-heading text-lg font-bold uppercase tracking-wide">
-            <span className="text-brand">Langkah 1</span> — Pilih Kebutuhan
-            Utama
-          </h2>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {NEEDS.map((n) => {
-              const Icon = NEED_ICONS[n.key];
-              const selected = need === n.key;
-              return (
-                <button
-                  key={n.key}
-                  data-testid={`need-option-${n.key}`}
-                  onClick={() => chooseNeed(n.key)}
-                  className={cn(
-                    "group rounded-lg border p-5 text-left transition-all duration-200",
-                    selected
-                      ? "border-brand bg-brand/10 shadow-glow-red"
-                      : "border-border bg-card hover:border-brand/40",
-                  )}
-                >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={cn(
-                        "flex h-10 w-10 items-center justify-center rounded-md border",
-                        selected
-                          ? "border-brand bg-brand text-white"
-                          : "border-border bg-secondary text-brand",
-                      )}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    {selected && (
-                      <Check
-                        className="h-4 w-4 text-brand"
-                        data-testid={`need-selected-check-${n.key}`}
-                      />
-                    )}
-                  </div>
-                  <p className="mt-4 font-heading text-sm font-bold uppercase tracking-wide">
-                    {n.label}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    {n.desc}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      </FadeIn>
-
-      {/* langkah 2 — perbandingan berpasangan kriteria (AHP) */}
-      <FadeIn delay={0.1}>
-        <section className="mt-12" data-testid="spk-step-weights">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-heading text-lg font-bold uppercase tracking-wide">
-              <span className="text-brand">Langkah 2</span> — Perbandingan
-              Kriteria (Skala Saaty)
-            </h2>
-            {need && (
-              <p
-                className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500"
-                data-testid="spk-preset-note"
-              >
-                Matriks awal diisi otomatis untuk kebutuhan:{" "}
-                <span className="text-brand">
-                  {NEEDS.find((n) => n.key === need)?.label}
-                </span>
-              </p>
-            )}
-          </div>
-          <p className="mt-3 max-w-3xl text-sm text-muted-foreground">
-            Bandingkan pentingnya satu kriteria terhadap kriteria lain (skala
-            1–9 dan kebalikannya). Nilai di bawah diagonal terisi otomatis
-            sebagai kebalikan (reciprocal).
-          </p>
-
-          {/* desktop: matriks perbandingan berpasangan */}
-          <div
-            className="mt-5 hidden overflow-x-auto rounded-lg border border-border bg-card md:block"
-            data-testid="ahp-matrix-table"
-          >
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="px-4 py-3 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
-                    Kriteria
-                  </th>
-                  {CRITERIA_ORDER.map((c) => (
-                    <th
-                      key={c}
-                      className="px-3 py-3 text-left font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400"
-                    >
-                      {WEIGHT_LABELS[c]}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {CRITERIA_ORDER.map((ci, i) => (
-                  <tr
-                    key={ci}
-                    className="border-b border-border last:border-b-0"
-                  >
-                    <td className="px-4 py-2.5 font-medium text-zinc-200">
-                      {WEIGHT_LABELS[ci]}
-                    </td>
-                    {CRITERIA_ORDER.map((cj, j) => (
-                      <td key={cj} className="px-3 py-2.5">
-                        {i === j ? (
-                          <span
-                            className="font-mono text-xs text-zinc-600"
-                            data-testid={`ahp-diagonal-${ci}`}
-                          >
-                            1
-                          </span>
-                        ) : i > j ? (
-                          <span
-                            className="font-mono text-xs text-zinc-500"
-                            data-testid={`ahp-reciprocal-${ci}-${cj}`}
-                          >
-                            {grid[i][j]}
-                          </span>
-                        ) : (
-                          <PairSelect
-                            grid={grid}
-                            i={i}
-                            j={j}
-                            onChange={handlePairChange}
-                          />
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* mobile: kartu perbandingan */}
-          <div
-            className="mt-5 space-y-3 md:hidden"
-            data-testid="ahp-pair-cards"
-          >
-            {PAIR_INDICES.map(([i, j]) => (
-              <div
-                key={`${i}-${j}`}
-                className="rounded-lg border border-border bg-card p-4"
-              >
-                <p className="text-sm">
-                  Seberapa penting{" "}
-                  <span className="font-semibold text-brand">
-                    {WEIGHT_LABELS[CRITERIA_ORDER[i]]}
-                  </span>{" "}
-                  dibanding{" "}
-                  <span className="font-semibold text-zinc-200">
-                    {WEIGHT_LABELS[CRITERIA_ORDER[j]]}
-                  </span>
-                  ?
-                </p>
-                <PairSelect
-                  grid={grid}
-                  i={i}
-                  j={j}
-                  onChange={handlePairChange}
-                  mobile
-                />
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            <button
-              onClick={viewResults}
-              disabled={!need}
-              data-testid="spk-view-results-button"
-              className={buttonVariants({
-                size: "lg",
-                className:
-                  "font-mono text-xs font-bold uppercase tracking-[0.15em] shadow-glow-red",
-              })}
-            >
-              <Scale className="h-4 w-4" />
-              Lihat Rekomendasi
-            </button>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-              {need
-                ? `${LAPTOPS.length} laptop dianalisis · 5 kriteria · uji konsistensi otomatis`
-                : "Pilih kebutuhan utama terlebih dahulu"}
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Temukan laptop yang sesuai dengan kebutuhanmu. Sistem akan
+              memberikan rekomendasi menggunakan metode Analytical Hierarchy
+              Process (AHP).
             </p>
           </div>
-        </section>
-      </FadeIn>
+        </FadeIn>
 
-      {/* langkah 3 — hasil */}
-      <div ref={resultsRef} className="scroll-mt-24">
-        {showResults && results.length > 0 && (
-          <FadeIn>
-            <section className="mt-16" data-testid="spk-step-results">
-              <div className="flex flex-wrap items-end justify-between gap-4">
+        {/* STEP 1: SELECT PROFILE */}
+        <FadeIn delay={0.1}>
+          <Card>
+            <CardContent className="p-5 sm:p-7">
+              <div className="mb-6 flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                  1
+                </div>
+
                 <div>
-                  <h2 className="font-heading text-2xl font-bold uppercase tracking-tight sm:text-3xl">
-                    Laptop yang Paling{" "}
-                    <span className="text-brand">Direkomendasikan Untukmu</span>
-                  </h2>
-                  <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-                    Hasil dihitung dengan metode{" "}
-                    <span className="font-mono text-zinc-300">AHP</span>: bobot
-                    kriteria dari matriks perbandingan berpasangan + prioritas
-                    alternatif dari data spesifikasi.
+                  <h2 className="font-semibold">Pilih kebutuhan laptop</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Pilih profil yang paling sesuai dengan kebutuhanmu.
                   </p>
                 </div>
-                <button
-                  onClick={reset}
-                  data-testid="spk-reset-button"
-                  className={buttonVariants({
-                    variant: "outline",
-                    size: "sm",
-                    className:
-                      "font-mono text-[10px] font-bold uppercase tracking-wider",
-                  })}
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Ulangi
-                </button>
               </div>
 
-              {/* panel konsistensi & bobot hasil AHP */}
-              {computation && (
-                <div
-                  className="mt-6 rounded-lg border border-border bg-card p-5"
-                  data-testid="ahp-consistency-panel"
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {NEED_OPTIONS.map((profile) => (
+                  <ProfileCard
+                    key={profile.key}
+                    profile={profile}
+                    selected={selectedNeed === profile.key}
+                    onClick={() => selectProfile(profile.key)}
+                  />
+                ))}
+              </div>
+
+              <div className="mt-6 rounded-lg border border-dashed p-4">
+                <div className="flex items-start gap-3">
+                  <Scale size={20} className="mt-0.5 shrink-0 text-primary" />
+
+                  <div>
+                    <p className="text-sm font-medium">
+                      Perhitungan menggunakan metode AHP
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      Bobot setiap kriteria telah ditentukan oleh administrator.
+                      Kamu tidak perlu mengatur perbandingan atau bobot
+                      kriteria.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                <Button
+                  className="w-full sm:w-auto"
+                  onClick={getRecommendations}
+                  disabled={!selectedNeed || loading}
                 >
-                  <div className="flex flex-wrap items-center gap-x-10 gap-y-4">
-                    {[
-                      {
-                        label: "λ maks",
-                        value: fmtNum(computation.consistency.lambdaMax),
-                      },
-                      {
-                        label: "CI",
-                        value: fmtNum(computation.consistency.ci),
-                      },
-                      {
-                        label: "RI",
-                        value: fmtNum(computation.consistency.ri),
-                      },
-                    ].map((s) => (
-                      <div key={s.label}>
-                        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-                          {s.label}
-                        </p>
-                        <p className="mt-1 font-mono text-sm font-bold text-zinc-200">
-                          {s.value}
-                        </p>
-                      </div>
-                    ))}
+                  {loading ? (
+                    <>
+                      <Loader2 size={16} className="mr-2 animate-spin" />
+                      Menghitung rekomendasi...
+                    </>
+                  ) : (
+                    <>
+                      <Laptop size={16} className="mr-2" />
+                      Lihat Rekomendasi
+                    </>
+                  )}
+                </Button>
+
+                {(ranking || selectedNeed) && (
+                  <Button
+                    variant="outline"
+                    className="w-full sm:w-auto"
+                    onClick={reset}
+                    disabled={loading}
+                  >
+                    <RefreshCw size={16} className="mr-2" />
+                    Reset
+                  </Button>
+                )}
+              </div>
+
+              {error && (
+                <div className="mt-4 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+                  <AlertTriangle size={18} className="mt-0.5 shrink-0" />
+                  <p>{error}</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </FadeIn>
+
+        {/* STEP 2: RESULTS */}
+        {ranking && results.length > 0 && (
+          <FadeIn delay={0.15}>
+            <div className="mt-8" id="recommendation-results">
+              <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                <div>
+                  <div className="mb-2 flex items-center gap-2 text-sm font-medium text-primary">
+                    <Check size={16} />
+                    Rekomendasi berhasil dihitung
+                  </div>
+
+                  <h2 className="text-xl font-bold sm:text-2xl">
+                    Hasil Rekomendasi Laptop
+                  </h2>
+
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Profil kebutuhan:{" "}
+                    <span className="font-semibold text-foreground">
+                      {ranking.label || selectedProfile?.label}
+                    </span>
+                  </p>
+                </div>
+
+                <p className="text-sm text-muted-foreground">
+                  {results.length} laptop ditemukan
+                </p>
+              </div>
+
+              {/* CONSISTENCY */}
+              <Card className="mb-5">
+                <CardContent className="p-4 sm:p-5">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-                        CR
-                      </p>
-                      <p
-                        className={cn(
-                          "mt-1 font-mono text-sm font-bold",
-                          computation.consistency.consistent
-                            ? "text-emerald-400"
-                            : "text-amber-400",
-                        )}
-                        data-testid="ahp-cr-value"
-                      >
-                        {fmtNum(computation.consistency.cr)}
+                      <div className="flex items-center gap-2">
+                        <Scale size={18} className="text-primary" />
+                        <h3 className="font-semibold">
+                          Informasi perhitungan AHP
+                        </h3>
+                      </div>
+
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Bobot kriteria dan konsistensi matriks yang dikelola
+                        oleh administrator.
                       </p>
                     </div>
+
                     <span
                       className={cn(
-                        "rounded-sm border px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider",
-                        computation.consistency.consistent
-                          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
-                          : "border-amber-500/40 bg-amber-500/10 text-amber-400",
+                        "inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold",
+                        ranking.consistency.consistent
+                          ? "bg-green-500/10 text-green-600"
+                          : "bg-yellow-500/10 text-yellow-600",
                       )}
-                      data-testid="ahp-consistency-badge"
                     >
-                      {computation.consistency.consistent
-                        ? "Matriks Konsisten"
-                        : "Tidak Konsisten"}
+                      {ranking.consistency.consistent ? (
+                        <Check size={14} />
+                      ) : (
+                        <AlertTriangle size={14} />
+                      )}
+
+                      {ranking.consistency.consistent
+                        ? "Konsisten"
+                        : "Tidak konsisten"}
                     </span>
                   </div>
-                  <div className="mt-4 border-t border-border pt-4">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-                      Bobot kriteria hasil AHP (Σ = 100%)
-                    </p>
-                    <div
-                      className="mt-2 flex flex-wrap gap-2"
-                      data-testid="ahp-weights-list"
-                    >
-                      {CRITERIA_ORDER.map((c, idx) => (
-                        <span
-                          key={c}
-                          className="rounded-sm border border-border bg-secondary px-2 py-1 font-mono text-[11px] text-zinc-300"
-                        >
-                          {WEIGHT_LABELS[c]}{" "}
-                          <span className="font-bold text-brand">
-                            {(computation.weights[idx] * 100)
-                              .toFixed(1)
-                              .replace(".", ",")}
-                            %
-                          </span>
-                        </span>
+
+                  <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <div className="rounded-lg bg-muted/60 p-3">
+                      <p className="text-xs text-muted-foreground">
+                        Lambda Max
+                      </p>
+                      <p className="mt-1 font-semibold">
+                        {ranking.consistency.lambda_max.toFixed(4)}
+                      </p>
+                    </div>
+
+                    <div className="rounded-lg bg-muted/60 p-3">
+                      <p className="text-xs text-muted-foreground">
+                        Consistency Index
+                      </p>
+                      <p className="mt-1 font-semibold">
+                        {ranking.consistency.ci.toFixed(4)}
+                      </p>
+                    </div>
+
+                    <div className="rounded-lg bg-muted/60 p-3">
+                      <p className="text-xs text-muted-foreground">
+                        Random Index
+                      </p>
+                      <p className="mt-1 font-semibold">
+                        {ranking.consistency.ri.toFixed(4)}
+                      </p>
+                    </div>
+
+                    <div className="rounded-lg bg-muted/60 p-3">
+                      <p className="text-xs text-muted-foreground">
+                        Consistency Ratio
+                      </p>
+                      <p className="mt-1 font-semibold">
+                        {ranking.consistency.cr.toFixed(4)}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* READ ONLY WEIGHTS */}
+                  <div className="mt-5">
+                    <h4 className="mb-3 text-sm font-semibold">
+                      Bobot kriteria
+                    </h4>
+
+                    <div className="space-y-3">
+                      {ranking.weights.map((weight) => (
+                        <div key={weight.key}>
+                          <div className="mb-1 flex items-center justify-between gap-3 text-sm">
+                            <span className="text-muted-foreground">
+                              {weight.label}
+                            </span>
+                            <span className="font-semibold">
+                              {(weight.weight * 100).toFixed(2)}%
+                            </span>
+                          </div>
+
+                          <div className="h-2 overflow-hidden rounded-full bg-muted">
+                            <div
+                              className="h-full rounded-full bg-primary"
+                              style={{
+                                width: `${weight.weight * 100}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
                       ))}
                     </div>
                   </div>
-                </div>
-              )}
+                </CardContent>
+              </Card>
 
-              {/* peringatan konsistensi */}
-              {computation && !computation.consistency.consistent && (
-                <div
-                  className="mt-4 flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4"
-                  data-testid="ahp-consistency-warning"
-                >
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                  <p className="text-sm leading-relaxed text-amber-200">
-                    Consistency Ratio (CR) ={" "}
-                    {fmtNum(computation.consistency.cr)} lebih dari 0,1 —
-                    perbandingan kriteria Anda perlu diperbaiki. Hasil tetap
-                    ditampilkan, tetapi keputusan terbaik diperoleh saat CR ≤
-                    0,1.
-                  </p>
-                </div>
-              )}
+              {/* RANKING LIST */}
+              <div className="mb-4 flex items-center gap-2">
+                <Trophy size={20} className="text-primary" />
+                <h3 className="font-semibold">Peringkat laptop terbaik</h3>
+              </div>
 
-              {/* peringkat #1 */}
-              {top && (
-                <article
-                  data-testid={`result-card-${top.product.id}`}
-                  className="relative mt-8 overflow-hidden rounded-xl border border-brand/40 bg-gradient-to-br from-brand/12 via-card to-card p-6 shadow-glow-red sm:p-8"
-                >
-                  <div className="pointer-events-none absolute -top-20 right-0 h-52 w-96 rounded-full bg-brand/15 blur-[90px]" />
-                  <div className="relative grid gap-6 lg:grid-cols-[auto_auto_1fr] lg:items-center">
-                    <div className="flex items-center gap-4 lg:flex-col lg:items-start">
-                      <span
-                        className="font-heading text-6xl font-bold text-brand drop-shadow-[0_0_18px_rgba(232,32,47,0.5)]"
-                        data-testid="result-top-rank"
-                      >
-                        #1
-                      </span>
-                      <ScoreRing score={top.score} />
-                    </div>
-                    <Link
-                      to={`/produk/${top.product.id}`}
-                      data-testid={`result-top-image-link-${top.product.id}`}
-                      className="overflow-hidden rounded-lg border border-border"
-                    >
-                      <img
-                        src={top.product.image}
-                        alt={top.product.name}
-                        className="aspect-[4/3] w-full object-cover transition-transform duration-500 hover:scale-105 lg:w-72"
-                      />
-                    </Link>
-                    <div>
-                      <p className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-brand">
-                        <Trophy className="h-3.5 w-3.5" /> Paling
-                        Direkomendasikan
-                      </p>
-                      <h3
-                        className="mt-2 font-heading text-2xl font-bold tracking-tight"
-                        data-testid="result-top-name"
-                      >
-                        {top.product.name}
-                      </h3>
-                      <p className="mt-1 font-mono text-xs uppercase tracking-wider text-zinc-500">
-                        {top.product.brand} · {formatRupiah(top.product.price)}
-                      </p>
-                      <div className="mt-4">
-                        <SpecChips product={top.product} />
-                      </div>
-                      <div className="mt-6 flex flex-wrap gap-3">
-                        <DetailButton product={top.product} />
-                        <ChooseButton product={top.product} />
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              )}
-
-              {/* peringkat #2 dan #3 */}
-              <div className="mt-4 grid gap-4 md:grid-cols-2">
-                {runnersUp.map((r) => (
-                  <article
-                    key={r.product.id}
-                    data-testid={`result-card-${r.product.id}`}
-                    className="flex gap-4 rounded-lg border border-border bg-card p-5 transition-colors hover:border-brand/40"
-                  >
-                    <div className="flex flex-col items-center gap-3">
-                      <span className="font-heading text-3xl font-bold text-zinc-400">
-                        #{r.rank}
-                      </span>
-                      <ScoreRing score={r.score} size={72} />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3
-                        className="truncate font-heading text-base font-bold"
-                        data-testid={`result-name-${r.product.id}`}
-                      >
-                        {r.product.name}
-                      </h3>
-                      <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-zinc-500">
-                        {r.product.brand} · {formatRupiah(r.product.price)}
-                      </p>
-                      <div className="mt-3">
-                        <SpecChips product={r.product} />
-                      </div>
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        <DetailButton product={r.product} />
-                        <ChooseButton product={r.product} />
-                      </div>
-                    </div>
-                  </article>
+              <div className="space-y-4">
+                {results.map((item) => (
+                  <RecommendationCard key={item.product.id} item={item} />
                 ))}
               </div>
 
-              {/* peringkat 4+ */}
-              {rest.length > 0 && (
-                <div className="mt-4 overflow-hidden rounded-lg border border-border">
-                  {rest.map((r, i) => (
-                    <div
-                      key={r.product.id}
-                      data-testid={`result-row-${r.product.id}`}
-                      className={cn(
-                        "flex flex-wrap items-center gap-4 p-4 transition-colors hover:bg-accent",
-                        i > 0 && "border-t border-border",
-                      )}
-                    >
-                      <span className="font-heading text-xl font-bold text-zinc-500">
-                        #{r.rank}
-                      </span>
-                      <img
-                        src={r.product.image}
-                        alt=""
-                        className="h-12 w-16 rounded-sm object-cover"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold">
-                          {r.product.name}
-                        </p>
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                          {r.product.brand} · {formatRupiah(r.product.price)}
-                        </p>
-                      </div>
-                      <span className="font-mono text-sm font-bold text-brand">
-                        {r.score}%
-                      </span>
-                      <DetailButton product={r.product} />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
+              <div className="mt-6 rounded-lg border border-dashed p-4 text-center">
+                <p className="text-sm text-muted-foreground">
+                  Rekomendasi dihitung berdasarkan data laptop dan bobot AHP
+                  yang tersimpan di database.
+                </p>
+              </div>
+            </div>
           </FadeIn>
+        )}
+
+        {/* EMPTY RESULT */}
+        {ranking && results.length === 0 && (
+          <div className="mt-8 rounded-xl border border-dashed p-8 text-center">
+            <Laptop size={36} className="mx-auto mb-3 text-muted-foreground" />
+            <h3 className="font-semibold">Belum ada data laptop</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Belum tersedia laptop untuk profil kebutuhan ini.
+            </p>
+          </div>
         )}
       </div>
     </div>

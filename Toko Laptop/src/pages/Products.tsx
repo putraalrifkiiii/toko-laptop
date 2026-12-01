@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { PackageSearch, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -11,12 +11,8 @@ import {
 } from "@/components/ui/select";
 import ProductCard from "@/components/ProductCard";
 import FadeIn from "@/components/FadeIn";
-import {
-  CATEGORIES,
-  CATEGORY_LABEL,
-  PRODUCTS,
-  type CategorySlug,
-} from "@/data/products";
+import type { Category, CategorySlug, Product } from "@/data/products";
+import { apiGet } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 type SortKey = "populer" | "harga-asc" | "harga-desc" | "rating";
@@ -37,19 +33,79 @@ export default function Products({
 }) {
   const { slug } = useParams<{ slug: string }>();
   const [params, setParams] = useSearchParams();
-  const q = params.get("q") ?? "";
-  const sort = (params.get("urut") as SortKey) || "populer";
 
-  const categorySlug =
-    mode === "category" ? (slug as CategorySlug | undefined) : undefined;
+  const q = params.get("q") ?? "";
+  const requestedSort = params.get("urut");
+  const sort = SORT_KEYS.includes(requestedSort as SortKey)
+    ? (requestedSort as SortKey)
+    : "populer";
+
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadCatalog() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const [productData, categoryData] = await Promise.all([
+          apiGet<Product[]>("/products"),
+          apiGet<Category[]>("/categories"),
+        ]);
+
+        if (!cancelled) {
+          setProducts(productData);
+          setCategories(categoryData);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Gagal mengambil data katalog.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadCatalog();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const categorySlug = slug as CategorySlug | undefined;
+
+  const selectedCategory = categories.find(
+    (category) => category.slug === categorySlug,
+  );
+
   const isValidCategory =
-    mode === "all" || CATEGORIES.some((c) => c.slug === categorySlug);
+    mode === "all" || categories.some((c) => c.slug === categorySlug);
+
+  const categoryLabels = useMemo(
+    () =>
+      Object.fromEntries(
+        categories.map((category) => [category.slug, category.label]),
+      ) as Record<string, string>,
+    [categories],
+  );
 
   const title =
     mode === "promo"
       ? "Promo Spesial"
       : mode === "category" && isValidCategory
-        ? CATEGORY_LABEL[categorySlug!]
+        ? (selectedCategory?.label ?? "Kategori")
         : "Semua Produk";
 
   const subtitle =
@@ -60,41 +116,57 @@ export default function Products({
         : "Jelajahi seluruh katalog perangkat premium TechStore.";
 
   const filtered = useMemo(() => {
-    let list = PRODUCTS;
-    if (mode === "promo")
-      list = list.filter((p) => p.oldPrice && p.oldPrice > p.price);
-    if (mode === "category" && isValidCategory)
-      list = list.filter((p) => p.category === categorySlug);
-    const needle = q.trim().toLowerCase();
-    if (needle) {
+    let list = [...products];
+
+    if (mode === "promo") {
       list = list.filter(
-        (p) =>
-          p.name.toLowerCase().includes(needle) ||
-          p.brand.toLowerCase().includes(needle) ||
-          CATEGORY_LABEL[p.category].toLowerCase().includes(needle),
+        (product) => product.oldPrice && product.oldPrice > product.price,
       );
     }
-    const sorted = [...list];
+
+    if (mode === "category" && isValidCategory) {
+      list = list.filter((product) => product.category === categorySlug);
+    }
+
+    const needle = q.trim().toLowerCase();
+
+    if (needle) {
+      list = list.filter(
+        (product) =>
+          product.name.toLowerCase().includes(needle) ||
+          product.brand.toLowerCase().includes(needle) ||
+          (categoryLabels[product.category] ?? "")
+            .toLowerCase()
+            .includes(needle),
+      );
+    }
+
     switch (sort) {
       case "harga-asc":
-        sorted.sort((a, b) => a.price - b.price);
+        list.sort((a, b) => a.price - b.price);
         break;
+
       case "harga-desc":
-        sorted.sort((a, b) => b.price - a.price);
+        list.sort((a, b) => b.price - a.price);
         break;
+
       case "rating":
-        sorted.sort((a, b) => b.rating - a.rating);
+        list.sort((a, b) => b.rating - a.rating);
         break;
+
       default:
-        sorted.sort((a, b) => b.rating * b.reviews - a.rating * a.reviews);
+        list.sort((a, b) => b.rating * b.reviews - a.rating * a.reviews);
     }
-    return sorted;
-  }, [mode, categorySlug, isValidCategory, q, sort]);
+
+    return list;
+  }, [products, mode, categorySlug, isValidCategory, categoryLabels, q, sort]);
 
   const setParam = (key: string, value: string) => {
     const next = new URLSearchParams(params);
+
     if (value) next.set(key, value);
     else next.delete(key);
+
     setParams(next, { replace: true });
   };
 
@@ -108,9 +180,11 @@ export default function Products({
           {"// "}
           {mode === "promo" ? "Promo" : "Katalog"}
         </p>
+
         <h1 className="mt-3 font-heading text-3xl font-bold uppercase tracking-tight sm:text-4xl">
           {title}
         </h1>
+
         <p className="mt-3 max-w-xl text-sm text-muted-foreground sm:text-base">
           {subtitle}
         </p>
@@ -123,6 +197,7 @@ export default function Products({
             data-testid="products-search-wrapper"
           >
             <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+
             <Input
               data-testid="products-search-input"
               value={q}
@@ -132,11 +207,7 @@ export default function Products({
             />
           </div>
 
-          <Select
-            value={sort ?? ""}
-            onValueChange={(v) => setParam("urut", v ?? "")}
-          >
-            {" "}
+          <Select value={sort} onValueChange={(v) => setParam("urut", v ?? "")}>
             <SelectTrigger
               className="w-48"
               data-testid="products-sort-select"
@@ -144,10 +215,11 @@ export default function Products({
             >
               <SelectValue>{SORT_LABELS[sort]}</SelectValue>
             </SelectTrigger>
+
             <SelectContent>
-              {SORT_KEYS.map((k) => (
-                <SelectItem key={k} value={k}>
-                  {SORT_LABELS[k]}
+              {SORT_KEYS.map((key) => (
+                <SelectItem key={key} value={key}>
+                  {SORT_LABELS[key]}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -178,29 +250,47 @@ export default function Products({
           >
             Semua
           </Link>
-          {CATEGORIES.map((c) => (
+
+          {categories.map((category) => (
             <Link
-              key={c.slug}
-              to={`/kategori/${c.slug}`}
-              data-testid={`products-chip-${c.slug}`}
+              key={category.slug}
+              to={`/kategori/${category.slug}`}
+              data-testid={`products-chip-${category.slug}`}
               className={cn(
                 "rounded-sm border px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors",
-                mode === "category" && c.slug === categorySlug
+                mode === "category" && category.slug === categorySlug
                   ? "border-brand/60 bg-brand/10 text-brand"
                   : "border-border text-zinc-400 hover:border-brand/50 hover:text-foreground",
               )}
             >
-              {c.label}
+              {category.label}
             </Link>
           ))}
         </div>
       </FadeIn>
 
-      {filtered.length > 0 ? (
+      {loading ? (
+        <div className="mt-16 py-16 text-center text-sm text-muted-foreground">
+          Memuat katalog produk...
+        </div>
+      ) : error ? (
+        <div className="mt-16 rounded-lg border border-dashed border-border py-16 text-center">
+          <p className="font-heading font-bold uppercase">
+            Gagal memuat katalog
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-4 font-mono text-xs font-bold uppercase tracking-wider text-brand hover:underline"
+          >
+            Coba lagi
+          </button>
+        </div>
+      ) : filtered.length > 0 ? (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filtered.map((p, i) => (
-            <FadeIn key={p.id} delay={Math.min(i, 8) * 0.04}>
-              <ProductCard product={p} />
+          {filtered.map((product, index) => (
+            <FadeIn key={product.id} delay={Math.min(index, 8) * 0.04}>
+              <ProductCard product={product} />
             </FadeIn>
           ))}
         </div>
@@ -210,6 +300,7 @@ export default function Products({
           data-testid="products-empty-state"
         >
           <PackageSearch className="h-10 w-10 text-zinc-600" />
+
           <div>
             <p className="font-heading font-bold uppercase">
               Tidak ada produk yang cocok
@@ -218,6 +309,7 @@ export default function Products({
               Coba kata kunci lain atau jelajahi semua kategori.
             </p>
           </div>
+
           <Link
             to="/produk"
             className="font-mono text-xs font-bold uppercase tracking-wider text-brand hover:underline"

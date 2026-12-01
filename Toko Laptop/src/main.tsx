@@ -9,7 +9,9 @@ import { CartProvider } from "@/context/CartContext";
 import { SpkProvider } from "@/context/SpkContext";
 import { CompareProvider } from "@/context/CompareContext";
 import { Toaster } from "@/components/ui/sonner";
+import { setSessionQueryClient } from "@/lib/session";
 
+setSessionQueryClient(queryClient);
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

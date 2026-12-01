@@ -1,0 +1,1337 @@
+{
+  "products": [
+    {
+      "id": "asus-rog-strix-g16",
+      "name": "ASUS ROG Strix G16 G614",
+      "brand": "ASUS",
+      "category": "laptop",
+      "price": 28999000,
+      "oldPrice": 31999000,
+      "rating": 4.9,
+      "reviews": 214,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1658262530868-f7460e2f071f?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1658262530868-f7460e2f071f?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1640955014216-75201056c829?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1684127987312-43455fd95925?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "i9-14900HX",
+        "RTX 4070",
+        "RAM 32GB",
+        "SSD 1TB",
+        "240Hz"
+      ],
+      "description": "Flagship gaming dengan Intel Core i9-14900HX dan RTX 4070. Layar 16 inci QHD+ 240Hz, sistem pendingin ROG Intelligent Cooling, dan chassis tahan lama untuk sesi gaming berat.",
+      "specs": [
+        {
+          "label": "Processor",
+          "value": "Intel Core i9-14900HX"
+        },
+        {
+          "label": "GPU",
+          "value": "NVIDIA GeForce RTX 4070 8GB GDDR6"
+        },
+        {
+          "label": "RAM",
+          "value": "32GB DDR5-5600"
+        },
+        {
+          "label": "Storage",
+          "value": "1TB PCIe 4.0 NVMe SSD"
+        },
+        {
+          "label": "Layar",
+          "value": "16\" QHD+ 2560x1600, 240Hz"
+        },
+        {
+          "label": "Sistem Operasi",
+          "value": "Windows 11 Home"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ],
+      "spk": {
+        "cpu": 96,
+        "gpu": 86,
+        "ramGb": 32,
+        "storageGb": 1024
+      }
+    },
+    {
+      "id": "lenovo-legion-pro-5",
+      "name": "Lenovo Legion Pro 5 16",
+      "brand": "Lenovo",
+      "category": "laptop",
+      "price": 21499000,
+      "rating": 4.8,
+      "reviews": 186,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1640955014216-75201056c829?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1640955014216-75201056c829?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1658262530868-f7460e2f071f?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1684127987312-43455fd95925?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "Ryzen 7 7745HX",
+        "RTX 4060",
+        "RAM 16GB",
+        "165Hz"
+      ],
+      "description": "Gaming laptop seimbang antara performa dan harga. Ryzen 7 7745HX plus RTX 4060 dengan layar WQXGA 165Hz dan pendingin Legion Coldfront 5.0.",
+      "specs": [
+        {
+          "label": "Processor",
+          "value": "AMD Ryzen 7 7745HX"
+        },
+        {
+          "label": "GPU",
+          "value": "NVIDIA GeForce RTX 4060 8GB GDDR6"
+        },
+        {
+          "label": "RAM",
+          "value": "16GB DDR5-5200"
+        },
+        {
+          "label": "Storage",
+          "value": "512GB PCIe 4.0 NVMe SSD"
+        },
+        {
+          "label": "Layar",
+          "value": "16\" WQXGA 2560x1600, 165Hz"
+        },
+        {
+          "label": "Sistem Operasi",
+          "value": "Windows 11 Home"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ],
+      "spk": {
+        "cpu": 88,
+        "gpu": 78,
+        "ramGb": 16,
+        "storageGb": 512
+      }
+    },
+    {
+      "id": "acer-predator-helios-neo-16",
+      "name": "Acer Predator Helios Neo 16",
+      "brand": "Acer",
+      "category": "laptop",
+      "price": 19999000,
+      "oldPrice": 21999000,
+      "rating": 4.7,
+      "reviews": 152,
+      "stock": "low",
+      "image": "https://images.unsplash.com/photo-1684127987312-43455fd95925?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1684127987312-43455fd95925?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1658262530868-f7460e2f071f?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1640955014216-75201056c829?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "i7-13650HX",
+        "RTX 4060",
+        "SSD 1TB",
+        "165Hz"
+      ],
+      "description": "Predator Helios Neo 16 membawa performa kelas flagship ke harga menengah: i7-13650HX, RTX 4060, dan sistem pendingin dengan dual fan 5th-gen AeroBlade.",
+      "specs": [
+        {
+          "label": "Processor",
+          "value": "Intel Core i7-13650HX"
+        },
+        {
+          "label": "GPU",
+          "value": "NVIDIA GeForce RTX 4060 8GB GDDR6"
+        },
+        {
+          "label": "RAM",
+          "value": "16GB DDR5-5600"
+        },
+        {
+          "label": "Storage",
+          "value": "1TB PCIe 4.0 NVMe SSD"
+        },
+        {
+          "label": "Layar",
+          "value": "16\" WQXGA 2560x1600, 165Hz"
+        },
+        {
+          "label": "Sistem Operasi",
+          "value": "Windows 11 Home"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ],
+      "spk": {
+        "cpu": 84,
+        "gpu": 78,
+        "ramGb": 16,
+        "storageGb": 1024
+      }
+    },
+    {
+      "id": "asus-proart-studiobook-16",
+      "name": "ASUS ProArt Studiobook 16 OLED",
+      "brand": "ASUS",
+      "category": "laptop",
+      "price": 32999000,
+      "rating": 4.8,
+      "reviews": 97,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1658262530868-f7460e2f071f?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1640955014216-75201056c829?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "Ultra 9 185H",
+        "RTX 4060",
+        "RAM 32GB",
+        "OLED 3.2K"
+      ],
+      "description": "Laptop kreator premium: layar 3.2K OLED 120Hz dengan kalibrasi Pantone, Core Ultra 9, dan RTX 4060 untuk render video dan desain berat.",
+      "specs": [
+        {
+          "label": "Processor",
+          "value": "Intel Core Ultra 9 185H"
+        },
+        {
+          "label": "GPU",
+          "value": "NVIDIA GeForce RTX 4060 8GB GDDR6"
+        },
+        {
+          "label": "RAM",
+          "value": "32GB LPDDR5X-7467"
+        },
+        {
+          "label": "Storage",
+          "value": "1TB PCIe 4.0 NVMe SSD"
+        },
+        {
+          "label": "Layar",
+          "value": "16\" 3.2K OLED touch, 120Hz, Pantone"
+        },
+        {
+          "label": "Sistem Operasi",
+          "value": "Windows 11 Home"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ],
+      "spk": {
+        "cpu": 92,
+        "gpu": 78,
+        "ramGb": 32,
+        "storageGb": 1024
+      }
+    },
+    {
+      "id": "asus-tuf-gaming-a15",
+      "name": "ASUS TUF Gaming A15",
+      "brand": "ASUS",
+      "category": "laptop",
+      "price": 15499000,
+      "rating": 4.6,
+      "reviews": 243,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1611078489935-0cb964de46d6?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1611078489935-0cb964de46d6?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1658262530868-f7460e2f071f?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1640955014216-75201056c829?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "Ryzen 7 7735HS",
+        "RTX 4050",
+        "MIL-STD-810H"
+      ],
+      "description": "Tahan banting dengan sertifikasi MIL-STD-810H, Ryzen 7 7735HS dan RTX 4050. Pilihan awet untuk gaming mobile dan tugas kuliah.",
+      "specs": [
+        {
+          "label": "Processor",
+          "value": "AMD Ryzen 7 7735HS"
+        },
+        {
+          "label": "GPU",
+          "value": "NVIDIA GeForce RTX 4050 6GB GDDR6"
+        },
+        {
+          "label": "RAM",
+          "value": "16GB DDR5-4800"
+        },
+        {
+          "label": "Storage",
+          "value": "512GB PCIe 4.0 NVMe SSD"
+        },
+        {
+          "label": "Layar",
+          "value": "15.6\" FHD 1920x1080, 144Hz"
+        },
+        {
+          "label": "Sistem Operasi",
+          "value": "Windows 11 Home"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ],
+      "spk": {
+        "cpu": 76,
+        "gpu": 68,
+        "ramGb": 16,
+        "storageGb": 512
+      }
+    },
+    {
+      "id": "msi-katana-15",
+      "name": "MSI Katana 15 B13V",
+      "brand": "MSI",
+      "category": "laptop",
+      "price": 14999000,
+      "oldPrice": 15999000,
+      "rating": 4.5,
+      "reviews": 198,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1610465299993-e6675c9f9efa?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1610465299993-e6675c9f9efa?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1658262530868-f7460e2f071f?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1640955014216-75201056c829?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "i7-13620H",
+        "RTX 4050",
+        "Cooler Boost 5"
+      ],
+      "description": "Katana 15 dengan Cooler Boost 5 menjaga suhu tetap stabil saat gaming lama. i7-13620H dan RTX 4050 untuk 1080p high settings.",
+      "specs": [
+        {
+          "label": "Processor",
+          "value": "Intel Core i7-13620H"
+        },
+        {
+          "label": "GPU",
+          "value": "NVIDIA GeForce RTX 4050 6GB GDDR6"
+        },
+        {
+          "label": "RAM",
+          "value": "16GB DDR5-5200"
+        },
+        {
+          "label": "Storage",
+          "value": "512GB PCIe 4.0 NVMe SSD"
+        },
+        {
+          "label": "Layar",
+          "value": "15.6\" FHD 1920x1080, 144Hz"
+        },
+        {
+          "label": "Sistem Operasi",
+          "value": "Windows 11 Home"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ],
+      "spk": {
+        "cpu": 80,
+        "gpu": 68,
+        "ramGb": 16,
+        "storageGb": 512
+      }
+    },
+    {
+      "id": "hp-victus-16",
+      "name": "HP Victus 16",
+      "brand": "HP",
+      "category": "laptop",
+      "price": 13499000,
+      "oldPrice": 14499000,
+      "rating": 4.4,
+      "reviews": 312,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1531297484001-80022131f5a1?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1531297484001-80022131f5a1?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1658262530868-f7460e2f071f?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1640955014216-75201056c829?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "i5-13500H",
+        "RTX 4050",
+        "Layar 16.1\""
+      ],
+      "description": "Victus 16 menawarkan layar besar 16.1 inci dan RTX 4050 dengan harga bersahabat — cocok untuk gaming dan multitasking harian.",
+      "specs": [
+        {
+          "label": "Processor",
+          "value": "Intel Core i5-13500H"
+        },
+        {
+          "label": "GPU",
+          "value": "NVIDIA GeForce RTX 4050 6GB GDDR6"
+        },
+        {
+          "label": "RAM",
+          "value": "16GB DDR4-3200"
+        },
+        {
+          "label": "Storage",
+          "value": "512GB PCIe NVMe SSD"
+        },
+        {
+          "label": "Layar",
+          "value": "16.1\" FHD 1920x1080, 144Hz"
+        },
+        {
+          "label": "Sistem Operasi",
+          "value": "Windows 11 Home"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ],
+      "spk": {
+        "cpu": 70,
+        "gpu": 68,
+        "ramGb": 16,
+        "storageGb": 512
+      }
+    },
+    {
+      "id": "lenovo-loq-15",
+      "name": "Lenovo LOQ 15",
+      "brand": "Lenovo",
+      "category": "laptop",
+      "price": 11999000,
+      "rating": 4.3,
+      "reviews": 267,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1658262530868-f7460e2f071f?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1658262530868-f7460e2f071f?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1640955014216-75201056c829?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1684127987312-43455fd95925?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "i5-12450HX",
+        "RTX 3050",
+        "Entry Gaming"
+      ],
+      "description": "Gerbang masuk dunia gaming: LOQ 15 dengan i5-12450HX dan RTX 3050 6GB, cukup untuk e-sports title di 1080p.",
+      "specs": [
+        {
+          "label": "Processor",
+          "value": "Intel Core i5-12450HX"
+        },
+        {
+          "label": "GPU",
+          "value": "NVIDIA GeForce RTX 3050 6GB GDDR6"
+        },
+        {
+          "label": "RAM",
+          "value": "16GB DDR5-4800"
+        },
+        {
+          "label": "Storage",
+          "value": "512GB PCIe NVMe SSD"
+        },
+        {
+          "label": "Layar",
+          "value": "15.6\" FHD 1920x1080, 144Hz"
+        },
+        {
+          "label": "Sistem Operasi",
+          "value": "Windows 11 Home"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ],
+      "spk": {
+        "cpu": 60,
+        "gpu": 52,
+        "ramGb": 16,
+        "storageGb": 512
+      }
+    },
+    {
+      "id": "acer-nitro-v-15",
+      "name": "Acer Nitro V 15",
+      "brand": "Acer",
+      "category": "laptop",
+      "price": 10499000,
+      "rating": 4.2,
+      "reviews": 389,
+      "stock": "low",
+      "image": "https://images.unsplash.com/photo-1684127987312-43455fd95925?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1684127987312-43455fd95925?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1658262530868-f7460e2f071f?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1640955014216-75201056c829?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "i5-13420H",
+        "RTX 3050",
+        "Budget"
+      ],
+      "description": "Nitro V 15 adalah gaming laptop paling terjangkau di katalog kami — pas untuk pelajar dan gamer hemat biaya.",
+      "specs": [
+        {
+          "label": "Processor",
+          "value": "Intel Core i5-13420H"
+        },
+        {
+          "label": "GPU",
+          "value": "NVIDIA GeForce RTX 3050 6GB GDDR6"
+        },
+        {
+          "label": "RAM",
+          "value": "8GB DDR5-4800"
+        },
+        {
+          "label": "Storage",
+          "value": "512GB PCIe NVMe SSD"
+        },
+        {
+          "label": "Layar",
+          "value": "15.6\" FHD 1920x1080, 144Hz"
+        },
+        {
+          "label": "Sistem Operasi",
+          "value": "Windows 11 Home"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ],
+      "spk": {
+        "cpu": 64,
+        "gpu": 52,
+        "ramGb": 8,
+        "storageGb": 512
+      }
+    },
+    {
+      "id": "lenovo-ideapad-slim-5",
+      "name": "Lenovo IdeaPad Slim 5",
+      "brand": "Lenovo",
+      "category": "laptop",
+      "price": 8999000,
+      "rating": 4.5,
+      "reviews": 421,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1658262530868-f7460e2f071f?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1640955014216-75201056c829?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "Ryzen 5 7530U",
+        "Tipis",
+        "Kerja & Kuliah"
+      ],
+      "description": "Laptop tipis dan ringan untuk produktivitas: Ryzen 5 7530U, baterai tahan lama, dan bodi aluminium atap soft-touch.",
+      "specs": [
+        {
+          "label": "Processor",
+          "value": "AMD Ryzen 5 7530U"
+        },
+        {
+          "label": "GPU",
+          "value": "AMD Radeon Graphics (terintegrasi)"
+        },
+        {
+          "label": "RAM",
+          "value": "16GB LPDDR4X"
+        },
+        {
+          "label": "Storage",
+          "value": "512GB PCIe NVMe SSD"
+        },
+        {
+          "label": "Layar",
+          "value": "15.6\" FHD 1920x1080, IPS 300nits"
+        },
+        {
+          "label": "Sistem Operasi",
+          "value": "Windows 11 Home"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ],
+      "spk": {
+        "cpu": 55,
+        "gpu": 25,
+        "ramGb": 16,
+        "storageGb": 512
+      }
+    },
+    {
+      "id": "msi-aegis-r2",
+      "name": "MSI Aegis R2 Gaming Desktop",
+      "brand": "MSI",
+      "category": "pc-gaming",
+      "price": 27999000,
+      "rating": 4.8,
+      "reviews": 64,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1660855551740-4474188debdb?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1696710257827-75e2e5954059?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "i7-14700F",
+        "RTX 4070 Super",
+        "RAM 32GB"
+      ],
+      "description": "Desktop gaming siap pakai dengan i7-14700F dan RTX 4070 Super — 1440p ultra settings tanpa kompromi.",
+      "specs": [
+        {
+          "label": "Processor",
+          "value": "Intel Core i7-14700F"
+        },
+        {
+          "label": "GPU",
+          "value": "NVIDIA GeForce RTX 4070 Super 12GB"
+        },
+        {
+          "label": "RAM",
+          "value": "32GB DDR5-5600"
+        },
+        {
+          "label": "Storage",
+          "value": "1TB NVMe SSD"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    },
+    {
+      "id": "techstore-rig-vanguard",
+      "name": "TechStore Rig Vanguard (Custom)",
+      "brand": "TechStore Custom",
+      "category": "pc-gaming",
+      "price": 24999000,
+      "rating": 4.9,
+      "reviews": 38,
+      "stock": "low",
+      "image": "https://images.unsplash.com/photo-1660855551740-4474188debdb?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1660855551740-4474188debdb?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1696710257827-75e2e5954059?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "Ryzen 7 7700",
+        "RTX 4070",
+        "Rakitan Ahli"
+      ],
+      "description": "Rakitan montir TechStore: Ryzen 7 7700, RTX 4070, tubing rapi, dan stress-test 24 jam sebelum dikirim.",
+      "specs": [
+        {
+          "label": "Processor",
+          "value": "AMD Ryzen 7 7700"
+        },
+        {
+          "label": "GPU",
+          "value": "NVIDIA GeForce RTX 4070 12GB"
+        },
+        {
+          "label": "RAM",
+          "value": "32GB DDR5-6000"
+        },
+        {
+          "label": "Storage",
+          "value": "1TB NVMe SSD Gen4"
+        },
+        {
+          "label": "Pendingin",
+          "value": "AIO 240mm ARGB"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    },
+    {
+      "id": "lenovo-legion-tower-5",
+      "name": "Lenovo Legion Tower 5",
+      "brand": "Lenovo",
+      "category": "pc-gaming",
+      "price": 17999000,
+      "oldPrice": 19499000,
+      "rating": 4.6,
+      "reviews": 77,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1696710257827-75e2e5954059?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1696710257827-75e2e5954059?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1660855551740-4474188debdb?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "Ryzen 5 7600",
+        "RTX 4060",
+        "Upgrade-friendly"
+      ],
+      "description": "Tower rapi dengan ruang upgrade lega. Ryzen 5 7600 dan RTX 4060 untuk gaming 1080p/1440p.",
+      "specs": [
+        {
+          "label": "Processor",
+          "value": "AMD Ryzen 5 7600"
+        },
+        {
+          "label": "GPU",
+          "value": "NVIDIA GeForce RTX 4060 8GB"
+        },
+        {
+          "label": "RAM",
+          "value": "16GB DDR5-5200"
+        },
+        {
+          "label": "Storage",
+          "value": "512GB NVMe SSD"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    },
+    {
+      "id": "asus-rog-strix-rtx-4070-super",
+      "name": "ASUS ROG Strix GeForce RTX 4070 Super",
+      "brand": "ASUS",
+      "category": "komponen",
+      "price": 13499000,
+      "rating": 4.9,
+      "reviews": 45,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1716967318503-05b7064afa41?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1716967318503-05b7064afa41?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1494083306499-e22e4a457632?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "RTX 4070 Super",
+        "12GB GDDR6X",
+        "Triple Fan"
+      ],
+      "description": "GPU flagship kelas menengah dengan cooling ROG Strix triple-fan — 1440p high refresh siap tanpa drama.",
+      "specs": [
+        {
+          "label": "GPU",
+          "value": "NVIDIA GeForce RTX 4070 Super"
+        },
+        {
+          "label": "Memori",
+          "value": "12GB GDDR6X 192-bit"
+        },
+        {
+          "label": "Clock",
+          "value": "2610 MHz (OC Mode)"
+        },
+        {
+          "label": "Pendingin",
+          "value": "Triple Axial-tech Fan"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    },
+    {
+      "id": "gigabyte-rx-7800-xt",
+      "name": "GIGABYTE Radeon RX 7800 XT Gaming OC",
+      "brand": "GIGABYTE",
+      "category": "komponen",
+      "price": 9499000,
+      "oldPrice": 10499000,
+      "rating": 4.7,
+      "reviews": 52,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1660855551740-4474188debdb?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1660855551740-4474188debdb?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1716967318503-05b7064afa41?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1494083306499-e22e4a457632?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "RX 7800 XT",
+        "16GB GDDR6",
+        "1440p"
+      ],
+      "description": "16GB VRAM untuk 1440p maksimal. Pilihan value terbaik untuk build gaming kelas atas.",
+      "specs": [
+        {
+          "label": "GPU",
+          "value": "AMD Radeon RX 7800 XT"
+        },
+        {
+          "label": "Memori",
+          "value": "16GB GDDR6 256-bit"
+        },
+        {
+          "label": "Pendingin",
+          "value": "WINDFORCE 3x Fan"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    },
+    {
+      "id": "gigabyte-rtx-4060-eagle",
+      "name": "GIGABYTE GeForce RTX 4060 Eagle OC",
+      "brand": "GIGABYTE",
+      "category": "komponen",
+      "price": 5999000,
+      "rating": 4.6,
+      "reviews": 88,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1716967318503-05b7064afa41?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1494083306499-e22e4a457632?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "RTX 4060",
+        "8GB GDDR6",
+        "Efisien"
+      ],
+      "description": "GPU 1080p paling populer: efisien, dingin, dan mendukung DLSS 3 Frame Generation.",
+      "specs": [
+        {
+          "label": "GPU",
+          "value": "NVIDIA GeForce RTX 4060"
+        },
+        {
+          "label": "Memori",
+          "value": "8GB GDDR6 128-bit"
+        },
+        {
+          "label": "Pendingin",
+          "value": "WINDFORCE Dual Fan"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    },
+    {
+      "id": "amd-ryzen-7-7800x3d",
+      "name": "AMD Ryzen 7 7800X3D",
+      "brand": "AMD",
+      "category": "komponen",
+      "price": 5399000,
+      "rating": 4.9,
+      "reviews": 132,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1494083306499-e22e4a457632?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1494083306499-e22e4a457632?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1716967318503-05b7064afa41?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "8C/16T",
+        "3D V-Cache",
+        "AM5"
+      ],
+      "description": "Raja gaming: 3D V-Cache membuat 7800X3D unggul di hampir semua game dibanding kompetitor di kelasnya.",
+      "specs": [
+        {
+          "label": "Socket",
+          "value": "AMD AM5"
+        },
+        {
+          "label": "Core / Thread",
+          "value": "8 Core / 16 Thread"
+        },
+        {
+          "label": "Boost",
+          "value": "Hingga 5.0 GHz"
+        },
+        {
+          "label": "Cache",
+          "value": "96MB L3 (3D V-Cache)"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    },
+    {
+      "id": "intel-core-i5-14600k",
+      "name": "Intel Core i5-14600K",
+      "brand": "Intel",
+      "category": "komponen",
+      "price": 4299000,
+      "rating": 4.8,
+      "reviews": 118,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1716967318503-05b7064afa41?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1494083306499-e22e4a457632?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "14C/20T",
+        "LGA1700",
+        "Gaming & Kerja"
+      ],
+      "description": "All-rounder 14 core: gaming, streaming, dan rendering sekaligus tanpa terengah-engah.",
+      "specs": [
+        {
+          "label": "Socket",
+          "value": "Intel LGA1700"
+        },
+        {
+          "label": "Core / Thread",
+          "value": "14 Core (6P+8E) / 20 Thread"
+        },
+        {
+          "label": "Boost",
+          "value": "Hingga 5.3 GHz"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    },
+    {
+      "id": "intel-core-i9-14900k",
+      "name": "Intel Core i9-14900K",
+      "brand": "Intel",
+      "category": "komponen",
+      "price": 9499000,
+      "oldPrice": 10999000,
+      "rating": 4.7,
+      "reviews": 64,
+      "stock": "low",
+      "image": "https://images.unsplash.com/photo-1587845323226-bad89242c735?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1587845323226-bad89242c735?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1716967318503-05b7064afa41?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1494083306499-e22e4a457632?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "24C/32T",
+        "Halo Flagship",
+        "LGA1700"
+      ],
+      "description": "Flagship 24 core untuk creator dan enthusiast yang butuh performa multi-thread maksimal.",
+      "specs": [
+        {
+          "label": "Socket",
+          "value": "Intel LGA1700"
+        },
+        {
+          "label": "Core / Thread",
+          "value": "24 Core (8P+16E) / 32 Thread"
+        },
+        {
+          "label": "Boost",
+          "value": "Hingga 6.0 GHz"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    },
+    {
+      "id": "lg-ultragear-27gp850",
+      "name": "LG UltraGear 27\" 27GP850-B",
+      "brand": "LG",
+      "category": "monitor",
+      "price": 5799000,
+      "rating": 4.8,
+      "reviews": 96,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1603481588273-2f908a9a7a1b?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1603481588273-2f908a9a7a1b?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1626218174358-7769486c4b79?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1614179924047-e1ab49a0a0cf?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "27\" QHD",
+        "165Hz",
+        "Nano IPS"
+      ],
+      "description": "Nano IPS 165Hz dengan 1ms GtG — standar emas monitor gaming 1440p.",
+      "specs": [
+        {
+          "label": "Panel",
+          "value": "27\" QHD Nano IPS"
+        },
+        {
+          "label": "Refresh Rate",
+          "value": "165Hz (OC 180Hz)"
+        },
+        {
+          "label": "Respons",
+          "value": "1ms GtG"
+        },
+        {
+          "label": "Sinkronisasi",
+          "value": "G-SYNC Compatible + FreeSync"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    },
+    {
+      "id": "msi-mag-274qrf-qd",
+      "name": "MSI MAG 274QRF QD E2",
+      "brand": "MSI",
+      "category": "monitor",
+      "price": 3799000,
+      "rating": 4.7,
+      "reviews": 143,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1626218174358-7769486c4b79?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1626218174358-7769486c4b79?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1603481588273-2f908a9a7a1b?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1614179924047-e1ab49a0a0cf?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "27\" QHD",
+        "180Hz",
+        "Quantum Dot"
+      ],
+      "description": "Quantum Dot 180Hz dengan cakupan warna lebar — gaming dan kerja desain dalam satu monitor.",
+      "specs": [
+        {
+          "label": "Panel",
+          "value": "27\" QHD Rapid IPS Quantum Dot"
+        },
+        {
+          "label": "Refresh Rate",
+          "value": "180Hz"
+        },
+        {
+          "label": "Warna",
+          "value": "97% DCI-P3"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    },
+    {
+      "id": "lenovo-legion-y27q-30",
+      "name": "Lenovo Legion Y27q-30",
+      "brand": "Lenovo",
+      "category": "monitor",
+      "price": 4299000,
+      "rating": 4.6,
+      "reviews": 71,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1598550476439-6847785fcea6?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1598550476439-6847785fcea6?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1603481588273-2f908a9a7a1b?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1626218174358-7769486c4b79?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "27\" QHD",
+        "180Hz",
+        "HDR400"
+      ],
+      "description": "Legion Y27q-30 menawarkan 180Hz, HDR400, dan ergonomi lengkap dengan harga bersaing.",
+      "specs": [
+        {
+          "label": "Panel",
+          "value": "27\" QHD IPS"
+        },
+        {
+          "label": "Refresh Rate",
+          "value": "180Hz"
+        },
+        {
+          "label": "HDR",
+          "value": "DisplayHDR 400"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    },
+    {
+      "id": "asus-rog-swift-pg27aqdm",
+      "name": "ASUS ROG Swift OLED PG27AQDM",
+      "brand": "ASUS",
+      "category": "monitor",
+      "price": 13999000,
+      "rating": 4.9,
+      "reviews": 29,
+      "stock": "low",
+      "image": "https://images.unsplash.com/photo-1614179924047-e1ab49a0a0cf?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1614179924047-e1ab49a0a0cf?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1603481588273-2f908a9a7a1b?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1626218174358-7769486c4b79?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "QD-OLED",
+        "240Hz",
+        "0.03ms"
+      ],
+      "description": "QD-OLED 240Hz dengan respons 0.03ms — hitam sejati dan claritas warna untuk competitive gaming premium.",
+      "specs": [
+        {
+          "label": "Panel",
+          "value": "27\" QHD QD-OLED"
+        },
+        {
+          "label": "Refresh Rate",
+          "value": "240Hz"
+        },
+        {
+          "label": "Respons",
+          "value": "0.03ms GtG"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    },
+    {
+      "id": "razer-blackwidow-v4-75",
+      "name": "Razer BlackWidow V4 75%",
+      "brand": "Razer",
+      "category": "periferal",
+      "price": 2199000,
+      "rating": 4.7,
+      "reviews": 84,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1635987391914-cb84b567e68f?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1635987391914-cb84b567e68f?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1605773527852-c546a8584ea3?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "75%",
+        "Hot-swappable",
+        "Razer Green"
+      ],
+      "description": "Keyboard mekanis 75% dengan gasket mount, hot-swappable, dan roda komando untuk macro.",
+      "specs": [
+        {
+          "label": "Switch",
+          "value": "Razer Green (hot-swappable)"
+        },
+        {
+          "label": "Layout",
+          "value": "75% Compact"
+        },
+        {
+          "label": "Konektivitas",
+          "value": "Wired USB-C"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    },
+    {
+      "id": "logitech-g-pro-x-tkl",
+      "name": "Logitech G Pro X TKL",
+      "brand": "Logitech G",
+      "category": "periferal",
+      "price": 2899000,
+      "rating": 4.6,
+      "reviews": 57,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1635987391914-cb84b567e68f?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1605773527852-c546a8584ea3?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "TKL",
+        "GX Red Linear",
+        "Esports"
+      ],
+      "description": "Keyboard standar esports: tenkeyless, keycaps PBT, dan switch GX yang smooth dan presisi.",
+      "specs": [
+        {
+          "label": "Switch",
+          "value": "GX Red Linear"
+        },
+        {
+          "label": "Layout",
+          "value": "Tenkeyless (TKL)"
+        },
+        {
+          "label": "Keycaps",
+          "value": "PBT Double-shot"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    },
+    {
+      "id": "logitech-g-pro-x-superlight-2",
+      "name": "Logitech G Pro X Superlight 2",
+      "brand": "Logitech G",
+      "category": "periferal",
+      "price": 2399000,
+      "rating": 4.9,
+      "reviews": 156,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1605773527852-c546a8584ea3?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1605773527852-c546a8584ea3?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1635987391914-cb84b567e68f?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "60g",
+        "HERO 2",
+        "Wireless"
+      ],
+      "description": "Mouse wireless 60 gram favorit pemain pro — sensor HERO 2 dan polling rate 2K Hz.",
+      "specs": [
+        {
+          "label": "Sensor",
+          "value": "HERO 2, 32K DPI"
+        },
+        {
+          "label": "Bobot",
+          "value": "60 gram"
+        },
+        {
+          "label": "Konektivitas",
+          "value": "LIGHTSPEED Wireless"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    },
+    {
+      "id": "hyperx-cloud-iii",
+      "name": "HyperX Cloud III",
+      "brand": "HyperX",
+      "category": "periferal",
+      "price": 1699000,
+      "oldPrice": 1899000,
+      "rating": 4.8,
+      "reviews": 203,
+      "stock": "in",
+      "image": "https://images.unsplash.com/photo-1629429407756-4a7703614972?q=80&w=1200&auto=format&fit=crop",
+      "gallery": [
+        "https://images.unsplash.com/photo-1629429407756-4a7703614972?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1635987391914-cb84b567e68f?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?q=80&w=1200&auto=format&fit=crop"
+      ],
+      "tags": [
+        "Surround 7.1",
+        "Nyaman",
+        "DTS"
+      ],
+      "description": "Headset gaming legendaris generasi baru: bantalan memory foam, driver 53mm, dan DTS Spatial Audio.",
+      "specs": [
+        {
+          "label": "Driver",
+          "value": "53mm, neodymium"
+        },
+        {
+          "label": "Audio",
+          "value": "DTS Headphone:X Spatial"
+        },
+        {
+          "label": "Konektivitas",
+          "value": "USB / 3.5mm"
+        },
+        {
+          "label": "Garansi",
+          "value": "2 Tahun Resmi"
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "slug": "laptop",
+      "label": "Laptop",
+      "tagline": "Gaming, kreator, dan kerja",
+      "image": "https://images.unsplash.com/photo-1611078489935-0cb964de46d6?q=80&w=1200&auto=format&fit=crop"
+    },
+    {
+      "slug": "pc-gaming",
+      "label": "PC Gaming",
+      "tagline": "Rakitan & desktop siap pakai",
+      "image": "https://images.unsplash.com/photo-1660855551740-4474188debdb?q=80&w=1200&auto=format&fit=crop"
+    },
+    {
+      "slug": "komponen",
+      "label": "Komponen PC",
+      "tagline": "VGA, processor, dan lainnya",
+      "image": "https://images.unsplash.com/photo-1716967318503-05b7064afa41?q=80&w=1200&auto=format&fit=crop"
+    },
+    {
+      "slug": "monitor",
+      "label": "Monitor",
+      "tagline": "Refresh rate tinggi, warna akurat",
+      "image": "https://images.unsplash.com/photo-1603481588273-2f908a9a7a1b?q=80&w=1200&auto=format&fit=crop"
+    },
+    {
+      "slug": "periferal",
+      "label": "Periferal",
+      "tagline": "Keyboard, mouse, headset",
+      "image": "https://images.unsplash.com/photo-1635987391914-cb84b567e68f?q=80&w=1200&auto=format&fit=crop"
+    }
+  ]
+}

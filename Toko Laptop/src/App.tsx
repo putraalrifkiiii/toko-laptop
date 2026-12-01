@@ -9,6 +9,11 @@ import ProductDetail from "@/pages/ProductDetail";
 import Recommendation from "@/pages/Recommendation";
 import Cart from "@/pages/Cart";
 import Checkout from "@/pages/Checkout";
+import RequireAdmin from "@/components/admin/RequireAdmin";
+import AdminDashboard from "@/pages/admin/AdminDashboard";
+import AdminLogin from "@/pages/admin/AdminLogin";
+import AdminAHP from "@/pages/admin/AdminAHP";
+import AdminLaptops from "./pages/admin/AdminLaptops";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -19,6 +24,45 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+
+  // Area admin: tanpa navbar/footer toko, halaman user tetap tidak berubah
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    return (
+      <>
+        <ScrollToTop />
+        <Routes>
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route
+            path="/admin"
+            element={
+              <RequireAdmin>
+                <AdminDashboard />
+              </RequireAdmin>
+            }
+          />
+          <Route
+            path="/admin/ahp"
+            element={
+              <RequireAdmin>
+                <AdminAHP />
+              </RequireAdmin>
+            }
+          />
+          <Route
+            path="/admin/laptops"
+            element={
+              <RequireAdmin>
+                <AdminLaptops />
+              </RequireAdmin>
+            }
+          />
+          <Route path="/admin/*" element={<Navigate to="/admin" replace />} />
+        </Routes>
+      </>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <ScrollToTop />
